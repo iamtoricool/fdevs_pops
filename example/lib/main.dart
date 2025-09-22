@@ -35,75 +35,126 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Overlay Showcase')),
+      appBar: AppBar(title: Text('Multiple Dialogs Showcase')),
       body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            ElevatedButton(
-              onPressed: () {
-                FPops.I.showDialog(
-                  id: 'dialog',
-                  builder: (_) => AlertDialog(
-                    title: Text('Dialog'),
-                    content: Text('This is a dialog.'),
-                    actions: [
-                      TextButton(
-                        onPressed: () => FPops.I.dismiss('dialog'),
-                        child: Text('OK'),
-                      ),
-                    ],
-                  ),
-                  barrierDismissible: false,
-                );
-              },
-              child: Text('Show Dialog'),
-            ),
-            SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {
-                FPops.I.showSnackBar(
-                  id: 'snackbar',
-                  builder: (_) => Container(
-                    padding: EdgeInsets.all(16),
-                    color: Colors.blue,
-                    child: Text('This is a snackbar'),
-                  ),
-                  autoHideDuration: Duration(seconds: 3),
-                );
-              },
-              child: Text('Show Snackbar'),
-            ),
-            SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {
-                FPops.I.showCustom(
-                  id: 'custom',
-                  builder: (_) => Card(
-                    child: Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text('Custom Overlay'),
-                          Text('Some custom content here'),
-                          ElevatedButton(
-                            onPressed: () => FPops.I.dismiss('custom'),
-                            child: Text('Close'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  barrierDismissible: true,
-                );
-              },
-              child: Text('Show Custom'),
-            ),
-          ],
+        child: ElevatedButton(
+          onPressed: () {
+            _showTextDialog(context);
+            _showNumberDialog(context);
+            _showChoiceDialog(context);
+          },
+          child: Text('Show Multiple Dialogs'),
         ),
       ),
     );
+  }
+
+  void _showSnackBar(String? result) {
+    FPops.I.showSnackBar(
+      id: 'snackbar_${DateTime.now().millisecondsSinceEpoch}',
+      builder: (_) => Container(
+        padding: EdgeInsets.all(16),
+        color: Colors.blue,
+        child: Text('Dialog dismissed with: ${result ?? 'Cancelled'}'),
+      ),
+      autoHideDuration: Duration(seconds: 3),
+    );
+  }
+
+  void _showTextDialog(BuildContext context) async {
+    final controller = TextEditingController();
+    final result = await FPops.I.showDialog<String>(
+      id: 'text_input',
+      builder: (_) => AlertDialog(
+        title: Text('Text Input Dialog'),
+        content: TextField(
+          controller: controller,
+          decoration: InputDecoration(labelText: 'Enter your name'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => FPops.I.dismiss('text_input', null),
+            child: Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => FPops.I.dismiss('text_input', controller.text),
+            child: Text('Submit'),
+          ),
+        ],
+      ),
+    );
+    _showSnackBar(result);
+  }
+
+  void _showNumberDialog(BuildContext context) async {
+    final controller = TextEditingController();
+    final result = await FPops.I.showDialog<String>(
+      id: 'number_input',
+      builder: (_) => AlertDialog(
+        title: Text('Number Input Dialog'),
+        content: TextField(
+          controller: controller,
+          decoration: InputDecoration(labelText: 'Enter your age'),
+          keyboardType: TextInputType.number,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => FPops.I.dismiss('number_input', null),
+            child: Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => FPops.I.dismiss('number_input', controller.text),
+            child: Text('Submit'),
+          ),
+        ],
+      ),
+    );
+    _showSnackBar(result);
+  }
+
+  void _showChoiceDialog(BuildContext context) async {
+    String? selectedGender;
+    final result = await FPops.I.showDialog<String>(
+      id: 'choice',
+      builder: (_) => AlertDialog(
+        title: Text('Choice Dialog'),
+        content: StatefulBuilder(
+          builder: (context, setState) => RadioGroup<String>(
+            groupValue: selectedGender,
+            onChanged: (value) => setState(() => selectedGender = value),
+            child: Column(
+              children: [
+                ListTile(
+                  title: Text('Male'),
+                  leading: Radio<String>(value: 'Male'),
+                  onTap: () => setState(() => selectedGender = 'Male'),
+                ),
+                ListTile(
+                  title: Text('Female'),
+                  leading: Radio<String>(value: 'Female'),
+                  onTap: () => setState(() => selectedGender = 'Female'),
+                ),
+                ListTile(
+                  title: Text('Other'),
+                  leading: Radio<String>(value: 'Other'),
+                  onTap: () => setState(() => selectedGender = 'Other'),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => FPops.I.dismiss('choice', null),
+            child: Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => FPops.I.dismiss('choice', selectedGender),
+            child: Text('Submit'),
+          ),
+        ],
+      ),
+    );
+    _showSnackBar(result);
   }
 }

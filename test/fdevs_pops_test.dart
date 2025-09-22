@@ -60,7 +60,6 @@ void main() {
       final config = OverlayConfig(
         builder: (context) => SizedBox(),
         type: OverlayType.custom,
-        autoHideDuration: Duration(seconds: 1),
       );
 
       expect(() => FPops.I.show('test', config), returnsNormally);
@@ -68,11 +67,9 @@ void main() {
     });
 
     test('barrier dismissal behavior', () {
-      final mockOverlayEntry = MockOverlayEntry();
       final config = OverlayConfig(
         builder: (context) => const SizedBox(),
         type: OverlayType.custom,
-        barrierDismissible: true,
       );
 
       FPops.I.show('test', config);
@@ -99,22 +96,19 @@ void main() {
       expect(FPops.I.activeOverlays.length, 1);
     });
 
-    test('different overlay types and alignments', () {
+    test('different overlay types', () {
       final configs = [
         OverlayConfig(
           builder: (context) => const SizedBox(),
           type: OverlayType.dialog,
-          alignment: Alignment.center,
         ),
         OverlayConfig(
           builder: (context) => const SizedBox(),
           type: OverlayType.snackbar,
-          alignment: Alignment.bottomCenter,
         ),
         OverlayConfig(
           builder: (context) => const SizedBox(),
           type: OverlayType.custom,
-          alignment: Alignment.topLeft,
         ),
       ];
 
@@ -168,7 +162,6 @@ void main() {
         () => FPops.I.showCustom(
           id: 'custom',
           builder: (context) => const SizedBox(),
-          alignment: Alignment.topRight,
         ),
         returnsNormally,
       );

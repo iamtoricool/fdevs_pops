@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'dart:collection';
 import 'dart:async';
 import 'overlay_types.dart';
-import 'overlay_entry_wrapper.dart';
 
 /// Internal class for managing overlays in Flutter.
 class FPops {
@@ -23,67 +22,37 @@ class FPops {
   }
 
   GlobalKey<NavigatorState>? navigatorKey;
-  Map<String, OverlayEntryWrapper> activeOverlays = {};
+  Map<String, ({OverlayEntry entry, Completer<dynamic>? completer})>
+  activeOverlays = {};
   Queue<String> overlayQueue = Queue<String>();
   bool isInitialized = false;
 
   /// Shows an overlay with the given id and config.
-  void show(String id, OverlayConfig config) {
+  void show(String id, OverlayConfig config, {Completer<dynamic>? completer}) {
     if (!isInitialized || navigatorKey?.currentState == null) {
       throw StateError('FPops is not initialized. Call init() first.');
     }
-    final entry = OverlayEntry(
-      builder: (context) {
-        final child = config.builder(context);
-        final alignedChild = Align(alignment: config.alignment, child: child);
-        if (config.barrierDismissible) {
-          return Stack(
-            children: [
-              ModalBarrier(
-                color:
-                    config.barrierColor ?? Colors.black.withValues(alpha: 0.5),
-                dismissible: config.barrierDismissible,
-                onDismiss: () => dismiss(id),
-              ),
-              alignedChild,
-            ],
-          );
-        } else {
-          return alignedChild;
-        }
-      },
-    );
-    final wrapper = OverlayEntryWrapper(
-      id: id,
-      entry: entry,
-      onDismiss: () {
-        overlayQueue.remove(id);
-        activeOverlays.remove(id);
-      },
-      isDismissible: config.barrierDismissible,
-    );
-    activeOverlays[id] = wrapper;
+    final entry = OverlayEntry(builder: config.builder);
+    activeOverlays[id] = (entry: entry, completer: completer);
     overlayQueue.add(id);
     navigatorKey!.currentState!.overlay!.insert(entry);
-    if (config.autoHideDuration != null) {
-      Timer(config.autoHideDuration!, () => dismiss(id));
-    }
   }
 
   /// Dismisses the overlay with the given id.
-  void dismiss(String id) {
-    final wrapper = activeOverlays.remove(id);
-    if (wrapper != null) {
-      wrapper.entry.remove();
+  void dismiss<T>(String id, [T? result]) {
+    final data = activeOverlays.remove(id);
+    if (data != null) {
+      data.completer?.complete(result);
+      data.entry.remove();
       overlayQueue.remove(id);
     }
   }
 
   /// Clears all overlays.
   void clearAll() {
-    for (final wrapper in activeOverlays.values) {
+    for (final data in activeOverlays.values) {
       try {
-        wrapper.entry.remove();
+        data.entry.remove();
       } catch (e) {
         // Ignore if entry was not properly inserted (e.g., in tests with mocks)
       }
