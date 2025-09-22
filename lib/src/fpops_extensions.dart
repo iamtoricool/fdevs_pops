@@ -15,7 +15,7 @@ extension FPopsDialogExtension on FPops {
     Color? barrierColor = Colors.black54,
     Duration? autoHideDuration,
   }) {
-    final completer = Completer<T?>();
+    final completer = Completer<Object?>();
     Widget buildDialog(BuildContext context) {
       return Stack(
         children: [
@@ -37,7 +37,7 @@ extension FPopsDialogExtension on FPops {
     if (autoHideDuration != null) {
       Timer(autoHideDuration, () => dismiss(id));
     }
-    return completer.future;
+    return completer.future.then((value) => value as T?);
   }
 }
 
@@ -49,7 +49,7 @@ extension FPopsSnackBarExtension on FPops {
     required WidgetBuilder builder,
     Duration? autoHideDuration = Durations.medium4,
   }) {
-    final completer = Completer<T?>();
+    final completer = Completer<Object?>();
     Widget buildSnackBar(BuildContext context) {
       return Align(
         alignment: Alignment.bottomCenter,
@@ -68,7 +68,7 @@ extension FPopsSnackBarExtension on FPops {
     if (autoHideDuration != null) {
       Timer(autoHideDuration, () => dismiss(id));
     }
-    return completer.future;
+    return completer.future.then((value) => value as T?);
   }
 }
 
@@ -83,7 +83,7 @@ extension FPopsCustomExtension on FPops {
     Color? barrierColor,
     Duration? autoHideDuration,
   }) {
-    final completer = Completer<T?>();
+    final completer = Completer<Object?>();
     Widget buildCustom(BuildContext context) {
       return Stack(
         children: [
@@ -106,6 +106,6 @@ extension FPopsCustomExtension on FPops {
     if (autoHideDuration != null) {
       Timer(autoHideDuration, () => dismiss(id));
     }
-    return completer.future;
+    return completer.future.then((value) => value as T?);
   }
 }

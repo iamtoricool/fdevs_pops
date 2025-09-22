@@ -96,6 +96,27 @@ void main() {
       expect(FPops.I.activeOverlays.length, 1);
     });
 
+    test('overlay replacement completes old future with null', () async {
+      final future1 = FPops.I.showCustom(
+        id: 'replaceTest',
+        builder: (context) => const Text('First'),
+      );
+
+      expect(FPops.I.activeOverlays.length, 1);
+
+      FPops.I.showCustom(
+        id: 'replaceTest',
+        builder: (context) => const Text('Second'),
+      );
+
+      // Old future should complete with null
+      expect(await future1, isNull);
+
+      // New overlay should be active
+      expect(FPops.I.activeOverlays.length, 1);
+      expect(FPops.I.isOverlayOpen('replaceTest'), isTrue);
+    });
+
     test('different overlay types', () {
       final configs = [
         OverlayConfig(
@@ -117,6 +138,25 @@ void main() {
         expect(FPops.I.activeOverlays.containsKey('test$i'), isTrue);
       }
       expect(FPops.I.activeOverlays.length, 3);
+    });
+
+    test('isOverlayOpen returns correct state', () {
+      const id = 'test';
+      final config = OverlayConfig(
+        builder: (context) => const SizedBox(),
+        type: OverlayType.custom,
+      );
+
+      // Initially false
+      expect(FPops.I.isOverlayOpen(id), false);
+
+      // True after showing
+      FPops.I.show(id, config);
+      expect(FPops.I.isOverlayOpen(id), true);
+
+      // False after dismissing
+      FPops.I.dismiss(id);
+      expect(FPops.I.isOverlayOpen(id), false);
     });
   });
 

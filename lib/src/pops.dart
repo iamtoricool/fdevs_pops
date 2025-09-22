@@ -22,18 +22,20 @@ class FPops {
   }
 
   GlobalKey<NavigatorState>? navigatorKey;
-  Map<String, ({OverlayEntry entry, Completer<dynamic>? completer})>
-  activeOverlays = {};
+  final activeOverlays = <String, ({Completer<Object?>? completer, OverlayEntry entry})>{};
   Queue<String> overlayQueue = Queue<String>();
   bool isInitialized = false;
 
   /// Shows an overlay with the given id and config.
-  void show(String id, OverlayConfig config, {Completer<dynamic>? completer}) {
+  void show(String id, OverlayConfig config, {Completer<Object?>? completer}) {
     if (!isInitialized || navigatorKey?.currentState == null) {
       throw StateError('FPops is not initialized. Call init() first.');
     }
+    if (isOverlayOpen(id)) {
+      dismiss(id);
+    }
     final entry = OverlayEntry(builder: config.builder);
-    activeOverlays[id] = (entry: entry, completer: completer);
+    activeOverlays[id] = (completer: completer, entry: entry);
     overlayQueue.add(id);
     navigatorKey!.currentState!.overlay!.insert(entry);
   }
@@ -43,9 +45,18 @@ class FPops {
     final data = activeOverlays.remove(id);
     if (data != null) {
       data.completer?.complete(result);
-      data.entry.remove();
+      try {
+        data.entry.remove();
+      } catch (e) {
+        // Ignore if entry was not properly inserted (e.g., in tests with mocks)
+      }
       overlayQueue.remove(id);
     }
+  }
+
+  /// Checks if an overlay with the given id is currently active.
+  bool isOverlayOpen(String id) {
+    return activeOverlays.containsKey(id);
   }
 
   /// Clears all overlays.

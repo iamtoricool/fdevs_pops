@@ -223,6 +223,40 @@ This document provides a comprehensive log of all work done on the fdevs_pops Fl
 **Removed:**
 - None.
 
+## Iteration 10: Overlay State Checking
+
+**Date:** 2025-09-22
+
+**What was implemented:**
+- Added the `isOverlayOpen(String id)` method to the `FPops` class to check if an overlay with a given ID is currently active.
+
+**Why:**
+- To allow developers to query the current state of overlays without attempting to show or dismiss them.
+- To enable conditional logic based on overlay presence, such as preventing duplicate overlays or checking before performing actions.
+
+**Changes:**
+- Implemented `isOverlayOpen` method that checks the internal overlay map for the presence of the specified ID.
+
+**Removed:**
+- None.
+
+## Iteration 11: Overlay Replacement
+
+**Date:** 2025-09-22
+
+**What was implemented:**
+- Implemented overlay replacement logic to ensure that when an overlay is shown with an existing ID, the existing overlay is replaced, and its associated future is completed with null.
+
+**Why:**
+- To prevent duplicate overlays and provide predictable behavior when reusing overlay IDs.
+- To properly handle futures of replaced overlays by completing them with null to avoid hanging futures.
+
+**Changes:**
+- Modified the `show()` method to check for existing overlays with the same ID and dismiss them before inserting the new one, completing the old future with null.
+
+**Removed:**
+- None.
+
 ## Future Considerations
 
 - Add animation support for overlay transitions.
