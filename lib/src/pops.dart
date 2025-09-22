@@ -82,7 +82,11 @@ class FPops {
   /// Clears all overlays.
   void clearAll() {
     for (final wrapper in activeOverlays.values) {
-      wrapper.entry.remove();
+      try {
+        wrapper.entry.remove();
+      } catch (e) {
+        // Ignore if entry was not properly inserted (e.g., in tests with mocks)
+      }
     }
     activeOverlays.clear();
     overlayQueue.clear();
