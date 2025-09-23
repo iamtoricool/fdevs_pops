@@ -187,7 +187,7 @@ void main() {
 
     test('showSnackBar creates correct config', () {
       expect(
-        () => FPops.I.showSnackBar(
+        () => FPops.I.showDefaultSnackbar(
           id: 'snackbar',
           builder: (context) => const Text('Snackbar'),
         ),
